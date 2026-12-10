@@ -1,0 +1,301 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import Calendar from "./components/Calendar";
+import FestiveBackground from "./components/FestiveBackground";
+import Login from "./components/Login";
+import RevealModal from "./components/RevealModal";
+import { clearMediaCache, loadKeyring, openContent } from "./lib/api";
+import { music, sfx } from "./lib/audio";
+import {
+  exportKeyRaw,
+  fromB64,
+  importMasterKey,
+  toB64,
+  unlockMasterKey,
+} from "./lib/crypto";
+import {
+  currentNow,
+  isDevPreview,
+  isUnlocked,
+  unlockLabel,
+} from "./lib/date";
+import {
+  clearSession,
+  getOpened,
+  getPrefs,
+  getRedeemed,
+  loadSession,
+  markOpened,
+  redeem,
+  savePrefs,
+  saveSession,
+} from "./lib/storage";
+import type { CalendarConfig, Prefs } from "./types";
+
+type Phase = "boot" | "login" | "app";
+
+export default function App() {
+  const [phase, setPhase] = useState<Phase>("boot");
+  const [master, setMaster] = useState<CryptoKey | null>(null);
+  const [config, setConfig] = useState<CalendarConfig | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [loginError, setLoginError] = useState("");
+  const [now, setNow] = useState<Date>(() => currentNow());
+  const [opened, setOpened] = useState<number[]>(() => getOpened());
+  const [redeemed, setRedeemed] = useState<Record<string, number>>(() =>
+    getRedeemed(),
+  );
+  const [prefs, setPrefs] = useState<Prefs>(() => getPrefs());
+  const [musicBlocked, setMusicBlocked] = useState(false);
+  const [reveal, setReveal] = useState<{ day: number; replay: boolean } | null>(
+    null,
+  );
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<number | null>(null);
+  const preview = isDevPreview();
+
+  const showToast = useCallback((message: string) => {
+    setToast(message);
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 3400);
+  }, []);
+
+  const startMusic = useCallback(async () => {
+    const ok = await music.start();
+    setMusicBlocked(!ok);
+  }, []);
+
+  // Sesión guardada
+  useEffect(() => {
+    let alive = true;
+    const session = loadSession();
+    if (!session) {
+      setPhase("login");
+      return;
+    }
+    (async () => {
+      try {
+        const key = await importMasterKey(fromB64(session.keyB64));
+        const loaded = await openContent(key);
+        if (!alive) return;
+        setMaster(key);
+        setConfig(loaded);
+        setPhase("app");
+      } catch {
+        clearSession();
+        if (alive) setPhase("login");
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // Reloj
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(currentNow()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Preferencias
+  useEffect(() => {
+    sfx.setEnabled(prefs.effects);
+    music.enabled = prefs.music;
+    savePrefs(prefs);
+  }, [prefs]);
+
+  // Música al entrar
+  useEffect(() => {
+    if (phase !== "app") return;
+    if (prefs.music) void startMusic();
+    else music.stop(0);
+  }, [phase, prefs.music, startMusic]);
+
+  // Pausar música al cambiar de pestaña
+  useEffect(() => {
+    const onVisibility = () => music.handleVisibility(document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    },
+    [],
+  );
+
+  const handleLogin = async (user: string, password: string) => {
+    setBusy(true);
+    setLoginError("");
+    try {
+      sfx.init();
+      const keyring = await loadKeyring();
+      const key = await unlockMasterKey(keyring, user.toLowerCase(), password);
+      const loaded = await openContent(key);
+      setMaster(key);
+      setConfig(loaded);
+      saveSession({
+        user: user.toLowerCase(),
+        keyB64: toB64(await exportKeyRaw(key)),
+        since: Date.now(),
+      });
+      setPhase("app");
+      setOpened(getOpened());
+      sfx.playSuccess();
+      if (prefs.music) void startMusic();
+    } catch (error) {
+      setLoginError(
+        error instanceof Error ? error.message : "No se pudo entrar",
+      );
+      sfx.playLocked();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleOpen = useCallback(
+    (day: number, replay: boolean) => {
+      if (!config) return;
+      if (!preview && !isUnlocked(day, config.year, currentNow())) {
+        sfx.playLocked();
+        showToast(unlockLabel(day));
+        return;
+      }
+      if (!replay) {
+        setOpened(markOpened(day));
+      }
+      sfx.playOpen();
+      setReveal({ day, replay });
+    },
+    [config, preview, showToast],
+  );
+
+  const handleLocked = useCallback(
+    (day: number) => {
+      sfx.playLocked();
+      showToast(unlockLabel(day));
+    },
+    [showToast],
+  );
+
+  const handleRedeem = (day: number) => {
+    setRedeemed(redeem(day));
+    sfx.playStamp();
+    showToast("Vale canjeado. Reclámalo cuando quieras ❤");
+  };
+
+  const toggleMusic = () => {
+    const next = !prefs.music;
+    setPrefs({ ...prefs, music: next });
+    music.enabled = next;
+    if (next) {
+      void music.start().then((ok) => setMusicBlocked(!ok));
+    } else {
+      music.stop();
+      setMusicBlocked(false);
+    }
+  };
+
+  const toggleEffects = () => {
+    const next = !prefs.effects;
+    setPrefs({ ...prefs, effects: next });
+    sfx.setEnabled(next);
+    if (next) sfx.playTap();
+  };
+
+  const enableMusic = async () => {
+    setPrefs({ ...prefs, music: true });
+    music.enabled = true;
+    await startMusic();
+  };
+
+  const handleLogout = () => {
+    music.stop(400);
+    clearSession();
+    clearMediaCache();
+    setMaster(null);
+    setConfig(null);
+    setReveal(null);
+    setLoginError("");
+    setPhase("login");
+  };
+
+  const closeReveal = useCallback(() => {
+    setReveal(null);
+    sfx.playTap();
+  }, []);
+
+  const revealContent =
+    reveal && config ? config.days[String(reveal.day)] : undefined;
+
+  return (
+    <>
+      <FestiveBackground />
+
+      {phase === "boot" && (
+        <main className="boot" aria-live="polite">
+          <motion.span
+            className="boot-heart"
+            animate={{ scale: [1, 1.14, 1], opacity: [0.75, 1, 0.75] }}
+            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+            aria-hidden="true"
+          >
+            ❤
+          </motion.span>
+          <p>Preparando tu calendario…</p>
+        </main>
+      )}
+
+      {phase === "login" && (
+        <Login busy={busy} error={loginError} onSubmit={handleLogin} />
+      )}
+
+      {phase === "app" && config && (
+        <Calendar
+          config={config}
+          now={now}
+          opened={opened}
+          preview={preview}
+          prefs={prefs}
+          musicBlocked={musicBlocked}
+          onOpen={handleOpen}
+          onLocked={handleLocked}
+          onToggleMusic={toggleMusic}
+          onToggleEffects={toggleEffects}
+          onEnableMusic={enableMusic}
+          onLogout={handleLogout}
+        />
+      )}
+
+      <AnimatePresence>
+        {reveal && revealContent && master && (
+          <RevealModal
+            key={reveal.day}
+            day={reveal.day}
+            content={revealContent}
+            replay={reveal.replay}
+            master={master}
+            redeemedAt={redeemed[String(reveal.day)]}
+            onRedeem={handleRedeem}
+            onClose={closeReveal}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            className="toast"
+            role="status"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+          >
+            {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

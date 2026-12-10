@@ -1,0 +1,75 @@
+export interface MediaRef {
+  id: string;
+  name: string;
+  mime: string;
+  size?: number;
+}
+
+export interface PhotoDay {
+  kind: "photo";
+  title: string;
+  subtitle?: string;
+  text?: string;
+  signature?: string;
+  media: MediaRef;
+}
+
+export interface VideoDay {
+  kind: "video";
+  title: string;
+  subtitle?: string;
+  text?: string;
+  signature?: string;
+  media: MediaRef;
+}
+
+export interface LetterDay {
+  kind: "letter";
+  title: string;
+  subtitle?: string;
+  text: string;
+  signature?: string;
+  pdf?: MediaRef;
+}
+
+export interface SpotifyDay {
+  kind: "spotify";
+  title: string;
+  subtitle?: string;
+  url: string;
+  note?: string;
+}
+
+export interface CouponDay {
+  kind: "coupon";
+  title: string;
+  description: string;
+  emoji?: string;
+  note?: string;
+}
+
+export type DayContent =
+  | PhotoDay
+  | VideoDay
+  | LetterDay
+  | SpotifyDay
+  | CouponDay;
+
+export interface CalendarConfig {
+  year: number;
+  startDay: number;
+  endDay: number;
+  recipient: string;
+  days: Record<string, DayContent>;
+}
+
+export interface Session {
+  user: string;
+  keyB64: string;
+  since: number;
+}
+
+export interface Prefs {
+  effects: boolean;
+  music: boolean;
+}
