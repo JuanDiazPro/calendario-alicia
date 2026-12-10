@@ -1,0 +1,17 @@
+﻿import { chromium } from "playwright-core";
+const b = await chromium.launch({ channel: "chrome", headless: true });
+const ctx = await b.newContext({ viewport: { width: 1200, height: 900 } });
+const p = await ctx.newPage();
+p.on("console", (m) => console.log("CONSOLE", m.type(), m.text()));
+p.on("pageerror", (e) => console.log("PAGEERROR", e.message));
+p.on("requestfailed", (r) => console.log("FAILED", r.url(), r.failure()?.errorText));
+p.on("response", (r) => { if (r.status() >= 400) console.log("HTTP", r.status(), r.url()); });
+await p.goto("https://juandiazpro.github.io/calendario-alicia/", { waitUntil: "networkidle" });
+await p.fill("input[name=username]", "juan");
+await p.fill("input[name=password]", "test123juan");
+await p.click("button[type=submit]");
+await p.waitForTimeout(6000);
+console.log("error visible:", await p.locator(".login-error").textContent().catch(() => "(sin error)"));
+console.log("sigue en login:", await p.locator(".login-card").count());
+await p.screenshot({ path: "C:/Users/juani/AppData/Local/Temp/opencode/shots/25-live-error.png" });
+await b.close();

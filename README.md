@@ -77,7 +77,7 @@ Cada día de `content/config.json` admite uno de estos formatos:
 ```
 
 Los archivos referenciados van en `content/media/`. Al cifrar se les asigna un
-identificador y se copian a `public/content/media/`.
+identificador y se copian a `public/secret/media/`.
 
 ## Comandos
 

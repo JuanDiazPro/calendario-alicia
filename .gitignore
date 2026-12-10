@@ -10,3 +10,4 @@ dist-ssr
 # Solo se publican las versiones cifradas que genera scripts/encrypt-content.mjs
 content/
 public/content/
+public/secret/

@@ -1,5 +1,5 @@
 /**
- * Cifra el contenido de `content/` y lo escribe en `public/content/`.
+ * Cifra el contenido de `content/` y lo escribe en `public/secret/`.
  *
  * Entradas (NO se suben al repositorio):
  *   content/users.json   -> { "alicia": "...", "juan": "..." }
@@ -7,9 +7,9 @@
  *   content/media/*      -> fotos, PDFs, vídeos...
  *
  * Salidas (cifradas, sí se publican):
- *   public/content/keyring.json
- *   public/content/data.enc
- *   public/content/media/<id>.enc
+ *   public/secret/keyring.json
+ *   public/secret/data.enc
+ *   public/secret/media/<id>.enc
  */
 
 import { createHash } from "node:crypto";
@@ -30,7 +30,7 @@ import {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contentDir = path.join(root, "content");
-const outDir = path.join(root, "public", "content");
+const outDir = path.join(root, "public", "secret");
 const mediaDir = path.join(contentDir, "media");
 
 const MIME_BY_EXT = {
@@ -174,7 +174,7 @@ async function main() {
 
   log(
     `listo: ${Object.keys(outConfig.days).length} días, ${mediaCount} archivos. ` +
-      `Salida: public/content/`,
+      `Salida: public/secret/`,
   );
 }
 

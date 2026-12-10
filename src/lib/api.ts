@@ -4,7 +4,7 @@ import type { CalendarConfig, MediaRef } from "../types";
 const base = import.meta.env.BASE_URL;
 
 function contentUrl(path: string): string {
-  return new URL(`${base}content/${path}`, window.location.href).toString();
+  return new URL(`${base}secret/${path}`, window.location.href).toString();
 }
 
 export async function loadKeyring(): Promise<Keyring> {
