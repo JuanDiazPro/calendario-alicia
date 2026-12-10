@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Calendar from "./components/Calendar";
 import FestiveBackground from "./components/FestiveBackground";
 import Login from "./components/Login";
+import MobileGate from "./components/MobileGate";
 import RevealModal from "./components/RevealModal";
 import { clearMediaCache, loadKeyring, openContent } from "./lib/api";
 import { music, sfx } from "./lib/audio";
@@ -19,6 +20,7 @@ import {
   isUnlocked,
   unlockLabel,
 } from "./lib/date";
+import { isMobileDevice } from "./lib/device";
 import {
   clearSession,
   getOpened,
@@ -53,6 +55,7 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
   const preview = isDevPreview();
+  const mobile = useMemo(isMobileDevice, []);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -67,6 +70,10 @@ export default function App() {
 
   // Sesión guardada
   useEffect(() => {
+    if (mobile) {
+      setPhase("login");
+      return;
+    }
     let alive = true;
     const session = loadSession();
     if (!session) {
@@ -89,7 +96,7 @@ export default function App() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [mobile]);
 
   // Reloj
   useEffect(() => {
@@ -228,6 +235,15 @@ export default function App() {
 
   const revealContent =
     reveal && config ? config.days[String(reveal.day)] : undefined;
+
+  if (mobile) {
+    return (
+      <>
+        <FestiveBackground />
+        <MobileGate />
+      </>
+    );
+  }
 
   return (
     <>
