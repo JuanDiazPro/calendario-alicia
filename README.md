@@ -13,7 +13,10 @@ foto, un vale o una canción.
 ## Accesos
 
 Las credenciales **no** están en el repositorio. Viven en `content/users.json`
-(carpeta ignorada por git). Hay dos usuarios con la misma experiencia:
+(carpeta ignorada por git). Hay dos usuarios:
+
+- **alicia**: su experiencia, con los candados por fecha.
+- **juan**: modo creador, ve los 17 días desbloqueados para revisar el contenido.
 
 ```json
 {

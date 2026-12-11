@@ -13,6 +13,7 @@ interface CalendarProps {
   now: Date;
   opened: number[];
   preview: boolean;
+  allUnlocked: boolean;
   prefs: Prefs;
   musicBlocked: boolean;
   onOpen: (day: number, replay: boolean) => void;
@@ -85,6 +86,7 @@ export default function Calendar({
   now,
   opened,
   preview,
+  allUnlocked,
   prefs,
   musicBlocked,
   onOpen,
@@ -95,11 +97,11 @@ export default function Calendar({
   onLogout,
 }: CalendarProps) {
   const days = buildDays(config.startDay, config.endDay);
-  const nextLocked = days.find(
-    (day) => !preview && !isUnlocked(day, config.year, now),
-  );
+  const canOpen = (day: number) =>
+    allUnlocked || preview || isUnlocked(day, config.year, now);
+  const nextLocked = days.find((day) => !allUnlocked && !preview && !isUnlocked(day, config.year, now));
   const openedCount = days.filter(
-    (day) => opened.includes(day) && (preview || isUnlocked(day, config.year, now)),
+    (day) => opened.includes(day) && canOpen(day),
   ).length;
 
   return (
@@ -168,8 +170,9 @@ export default function Calendar({
           animate={{ opacity: 1 }}
           transition={{ delay: 0.45 }}
         >
-          Cada caja se abre sola a medianoche. Toca la del día para descubrir
-          lo que guarda.
+          {allUnlocked
+            ? "Modo creador: ves los 17 días abiertos para revisarlos. Alicia los verá abrirse a medianoche."
+            : "Cada caja se abre sola a medianoche. Toca la del día para descubrir lo que guarda."}
         </motion.p>
 
         <div className="cal-progress" aria-label={`${openedCount} de ${days.length} sorpresas abiertas`}>
@@ -177,7 +180,7 @@ export default function Calendar({
             {days.map((day) => (
               <span
                 key={day}
-                className={`cal-heart ${opened.includes(day) && (preview || isUnlocked(day, config.year, now)) ? "is-filled" : ""}`}
+                className={`cal-heart ${opened.includes(day) && canOpen(day) ? "is-filled" : ""}`}
               >
                 ♥
               </span>
@@ -193,6 +196,10 @@ export default function Calendar({
         <p className="preview-badge">Vista previa local · todos los días abiertos</p>
       )}
 
+      {!preview && allUnlocked && (
+        <p className="preview-badge">Modo creador · todo desbloqueado</p>
+      )}
+
       <section className="calendar-grid" aria-label="Días del calendario">
         {days.map((day) => (
           <GiftBox
@@ -200,7 +207,7 @@ export default function Calendar({
             day={day}
             year={config.year}
             now={now}
-            unlocked={preview || isUnlocked(day, config.year, now)}
+            unlocked={canOpen(day)}
             opened={opened.includes(day)}
             onOpen={(value) => onOpen(value, opened.includes(value))}
             onLocked={onLocked}

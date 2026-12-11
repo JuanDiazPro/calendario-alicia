@@ -38,6 +38,7 @@ type Phase = "boot" | "login" | "app";
 
 export default function App() {
   const [phase, setPhase] = useState<Phase>("boot");
+  const [role, setRole] = useState<string | null>(null);
   const [master, setMaster] = useState<CryptoKey | null>(null);
   const [config, setConfig] = useState<CalendarConfig | null>(null);
   const [busy, setBusy] = useState(false);
@@ -56,6 +57,7 @@ export default function App() {
   const toastTimer = useRef<number | null>(null);
   const preview = isDevPreview();
   const mobile = useMemo(isMobileDevice, []);
+  const allUnlocked = role === "juan";
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -87,6 +89,7 @@ export default function App() {
         if (!alive) return;
         setMaster(key);
         setConfig(loaded);
+        setRole(session.user);
         setPhase("app");
       } catch {
         clearSession();
@@ -142,6 +145,7 @@ export default function App() {
       const loaded = await openContent(key);
       setMaster(key);
       setConfig(loaded);
+      setRole(user.toLowerCase());
       saveSession({
         user: user.toLowerCase(),
         keyB64: toB64(await exportKeyRaw(key)),
@@ -164,7 +168,7 @@ export default function App() {
   const handleOpen = useCallback(
     (day: number, replay: boolean) => {
       if (!config) return;
-      if (!preview && !isUnlocked(day, config.year, currentNow())) {
+      if (!allUnlocked && !preview && !isUnlocked(day, config.year, currentNow())) {
         sfx.playLocked();
         showToast(unlockLabel(day));
         return;
@@ -175,7 +179,7 @@ export default function App() {
       sfx.playOpen();
       setReveal({ day, replay });
     },
-    [config, preview, showToast],
+    [allUnlocked, config, preview, showToast],
   );
 
   const handleLocked = useCallback(
@@ -221,6 +225,7 @@ export default function App() {
     music.stop(400);
     clearSession();
     clearMediaCache();
+    setRole(null);
     setMaster(null);
     setConfig(null);
     setReveal(null);
@@ -273,6 +278,7 @@ export default function App() {
           now={now}
           opened={opened}
           preview={preview}
+          allUnlocked={allUnlocked}
           prefs={prefs}
           musicBlocked={musicBlocked}
           onOpen={handleOpen}
