@@ -144,6 +144,10 @@ async function main() {
       if (!/^https:\/\/open\.spotify\.com\//.test(copy.url ?? "")) {
         throw new Error(`El día ${dayKey} tiene una URL de Spotify inválida`);
       }
+      if (copy.cover) {
+        copy.cover = await encryptMedia(copy.cover, master);
+        mediaCount += 1;
+      }
     } else if (copy.kind === "coupon" || copy.kind === "letter") {
       // sin archivos
     } else {

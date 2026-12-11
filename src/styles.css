@@ -1546,11 +1546,68 @@ video {
 
 /* Spotify */
 
-.spotify iframe {
+.spotify-cover {
+  position: relative;
   display: block;
-  border: 0;
-  border-radius: 14px;
-  box-shadow: 0 16px 32px -22px rgba(0, 0, 0, 0.7);
+  width: min(300px, 82%);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 5px solid #fffdf6;
+  background: #0d1620;
+  box-shadow:
+    0 24px 44px -26px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(185, 133, 58, 0.2);
+  text-decoration: none;
+}
+
+.spotify-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.spotify-cover:hover img {
+  transform: scale(1.04);
+}
+
+.spotify-cover .skeleton {
+  height: 100%;
+}
+
+.spotify-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%) scale(0.85);
+  border-radius: 50%;
+  background: rgba(10, 20, 18, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #fff;
+  opacity: 0;
+  backdrop-filter: blur(4px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s var(--ease-out);
+}
+
+.spotify-play svg {
+  width: 26px;
+  height: 26px;
+  margin-left: 3px;
+}
+
+.spotify-cover:hover .spotify-play,
+.spotify-cover:focus-visible .spotify-play {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
 }
 
 /* Vale / cupón */

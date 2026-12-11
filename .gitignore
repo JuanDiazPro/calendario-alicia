@@ -8,6 +8,7 @@ dist-ssr
 
 # Contenido privado: nunca se sube al repositorio público.
 # Solo se publican las versiones cifradas que genera scripts/encrypt-content.mjs
-content/
-public/content/
-public/secret/
+/content/
+/public/content/
+/public/secret/
+/Archivos para agregar/

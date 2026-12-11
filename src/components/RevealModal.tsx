@@ -138,7 +138,7 @@ export default function RevealModal({
       case "letter":
         return <LetterContent content={content} master={master} />;
       case "spotify":
-        return <SpotifyContent content={content} />;
+        return <SpotifyContent content={content} master={master} />;
       case "coupon":
         return (
           <CouponContent

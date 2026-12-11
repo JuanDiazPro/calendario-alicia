@@ -37,6 +37,7 @@ export interface SpotifyDay {
   title: string;
   subtitle?: string;
   url: string;
+  cover?: MediaRef;
   note?: string;
 }
 
