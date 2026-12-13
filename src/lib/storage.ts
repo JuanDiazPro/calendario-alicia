@@ -5,6 +5,7 @@ const KEYS = {
   opened: "ac.opened",
   redeemed: "ac.redeemed",
   prefs: "ac.prefs",
+  solved: "ac.quiz",
 } as const;
 
 function read<T>(key: string, fallback: T): T {
@@ -79,6 +80,18 @@ export function getPrefs(): Prefs {
 
 export function savePrefs(prefs: Prefs): void {
   write(KEYS.prefs, prefs);
+}
+
+export function getSolvedQuizzes(): Record<string, number> {
+  const value = read<Record<string, number>>(KEYS.solved, {});
+  return value && typeof value === "object" ? value : {};
+}
+
+export function solveQuiz(day: number): Record<string, number> {
+  const value = getSolvedQuizzes();
+  value[String(day)] = Date.now();
+  write(KEYS.solved, value);
+  return value;
 }
 
 export function formatDateEs(timestamp: number): string {

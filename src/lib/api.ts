@@ -7,14 +7,22 @@ function contentUrl(path: string): string {
   return new URL(`${base}secret/${path}`, window.location.href).toString();
 }
 
+function versionedUrl(path: string): string {
+  const url = new URL(contentUrl(path));
+  url.searchParams.set("v", __BUILD_ID__);
+  return url.toString();
+}
+
 export async function loadKeyring(): Promise<Keyring> {
-  const response = await fetch(contentUrl("keyring.json"), { cache: "no-cache" });
+  const response = await fetch(versionedUrl("keyring.json"), {
+    cache: "no-cache",
+  });
   if (!response.ok) throw new Error("No se pudo cargar el calendario");
   return (await response.json()) as Keyring;
 }
 
 export async function openContent(master: CryptoKey): Promise<CalendarConfig> {
-  const response = await fetch(contentUrl("data.enc"), { cache: "no-cache" });
+  const response = await fetch(versionedUrl("data.enc"), { cache: "no-cache" });
   if (!response.ok) throw new Error("No se pudo cargar el contenido");
   const bytes = new Uint8Array(await response.arrayBuffer());
   return decryptJson<CalendarConfig>(master, bytes);

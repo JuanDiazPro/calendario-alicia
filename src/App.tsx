@@ -26,13 +26,16 @@ import {
   getOpened,
   getPrefs,
   getRedeemed,
+  getSolvedQuizzes,
   loadSession,
   markOpened,
   redeem,
   savePrefs,
   saveSession,
+  solveQuiz,
 } from "./lib/storage";
 import type { CalendarConfig, Prefs } from "./types";
+import { checkForUpdate } from "./lib/version";
 
 type Phase = "boot" | "login" | "app";
 
@@ -47,6 +50,9 @@ export default function App() {
   const [opened, setOpened] = useState<number[]>(() => getOpened());
   const [redeemed, setRedeemed] = useState<Record<string, number>>(() =>
     getRedeemed(),
+  );
+  const [solvedQuizzes, setSolvedQuizzes] = useState<Record<string, number>>(
+    () => getSolvedQuizzes(),
   );
   const [prefs, setPrefs] = useState<Prefs>(() => getPrefs());
   const [musicBlocked, setMusicBlocked] = useState(false);
@@ -128,6 +134,31 @@ export default function App() {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
+  // Buscar actualizaciones al entrar y al volver a la pestaña
+  useEffect(() => {
+    if (mobile) return;
+    let lastCheck = 0;
+    const run = () => {
+      if (document.querySelector(".reveal-overlay")) return;
+      const time = Date.now();
+      if (time - lastCheck < 15_000) return;
+      lastCheck = time;
+      void checkForUpdate();
+    };
+    run();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") run();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", run);
+    const timer = window.setInterval(run, 5 * 60 * 1000);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", run);
+      window.clearInterval(timer);
+    };
+  }, [mobile]);
+
   useEffect(
     () => () => {
       if (toastTimer.current) window.clearTimeout(toastTimer.current);
@@ -194,6 +225,11 @@ export default function App() {
     setRedeemed(redeem(day));
     sfx.playStamp();
     showToast("Vale canjeado. Reclámalo cuando quieras ❤");
+  };
+
+  const handleSolved = (day: number) => {
+    setSolvedQuizzes(solveQuiz(day));
+    showToast("¡Premio desbloqueado! Reclámalo cuando quieras ❤");
   };
 
   const toggleMusic = () => {
@@ -299,6 +335,8 @@ export default function App() {
             replay={reveal.replay}
             master={master}
             redeemedAt={redeemed[String(reveal.day)]}
+            solved={Boolean(solvedQuizzes[String(reveal.day)])}
+            onSolved={handleSolved}
             onRedeem={handleRedeem}
             onClose={closeReveal}
           />

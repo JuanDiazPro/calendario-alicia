@@ -49,12 +49,35 @@ export interface CouponDay {
   note?: string;
 }
 
+export interface QuizQuestion {
+  question: string;
+  options: string[];
+  answer: number;
+}
+
+export interface QuizPrize {
+  title: string;
+  description: string;
+  emoji?: string;
+  note?: string;
+}
+
+export interface QuizDay {
+  kind: "quiz";
+  title: string;
+  subtitle?: string;
+  intro?: string;
+  questions: QuizQuestion[];
+  prize: QuizPrize;
+}
+
 export type DayContent =
   | PhotoDay
   | VideoDay
   | LetterDay
   | SpotifyDay
-  | CouponDay;
+  | CouponDay
+  | QuizDay;
 
 export interface CalendarConfig {
   year: number;

@@ -77,7 +77,26 @@ Cada día de `content/config.json` admite uno de estos formatos:
 
 // Canción de Spotify (solo enlaces open.spotify.com)
 { "kind": "spotify", "title": "Nuestra canción", "url": "https://open.spotify.com/track/…" }
+
+// Cuestionario con premio
+{
+  "kind": "quiz",
+  "title": "¿Cuánto me conoces?",
+  "subtitle": "Tres preguntas, un premio",
+  "intro": "Acierta las tres y te llevas el premio.",
+  "questions": [
+    { "question": "¿Cuál es mi color favorito?", "options": ["Azul", "Verde"], "answer": 1 }
+  ],
+  "prize": {
+    "title": "Un momento romántico",
+    "description": "Un rato abrazados…",
+    "emoji": "🥰"
+  }
+}
 ```
+
+Si acierta todas las preguntas, el día se convierte en el vale del premio; si falla,
+puede volver a intentarlo.
 
 Los archivos referenciados van en `content/media/`. Al cifrar se les asigna un
 identificador y se copian a `public/secret/media/`.
@@ -113,6 +132,9 @@ La URL queda como `https://<usuario>.github.io/calendario-alicia/`.
 
 ## Notas
 
+- **Actualizaciones:** cada build genera un `version.json` y versiona los
+  archivos cifrados. Si hay una versión nueva, la página se recarga sola al
+  entrar o al volver a la pestaña, así nunca se queda contenido viejo.
 - Las fechas se calculan con la hora local del dispositivo y se abren a las
   00:00 del día correspondiente.
 - Como todo ocurre en el navegador, el cifrado protege el contenido de miradas

@@ -10,6 +10,7 @@ import {
   SpotifyContent,
   VideoContent,
 } from "./content/cards";
+import QuizContent from "./content/QuizContent";
 
 const CHARGE_MS = 1750;
 const BURST_MS = 640;
@@ -76,6 +77,8 @@ interface RevealModalProps {
   replay: boolean;
   master: CryptoKey;
   redeemedAt?: number;
+  solved: boolean;
+  onSolved: (day: number) => void;
   onRedeem: (day: number) => void;
   onClose: () => void;
 }
@@ -88,6 +91,8 @@ export default function RevealModal({
   replay,
   master,
   redeemedAt,
+  solved,
+  onSolved,
   onRedeem,
   onClose,
 }: RevealModalProps) {
@@ -143,6 +148,16 @@ export default function RevealModal({
         return (
           <CouponContent
             content={content}
+            redeemedAt={redeemedAt}
+            onRedeem={() => onRedeem(day)}
+          />
+        );
+      case "quiz":
+        return (
+          <QuizContent
+            content={content}
+            solved={solved}
+            onSolved={() => onSolved(day)}
             redeemedAt={redeemedAt}
             onRedeem={() => onRedeem(day)}
           />

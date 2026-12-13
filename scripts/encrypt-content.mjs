@@ -148,6 +148,25 @@ async function main() {
         copy.cover = await encryptMedia(copy.cover, master);
         mediaCount += 1;
       }
+    } else if (copy.kind === "quiz") {
+      if (!Array.isArray(copy.questions) || copy.questions.length === 0) {
+        throw new Error(`El día ${dayKey} no tiene preguntas`);
+      }
+      for (const question of copy.questions) {
+        if (
+          typeof question.question !== "string" ||
+          !Array.isArray(question.options) ||
+          question.options.length < 2 ||
+          !Number.isInteger(question.answer) ||
+          question.answer < 0 ||
+          question.answer >= question.options.length
+        ) {
+          throw new Error(`Pregunta inválida en el día ${dayKey}`);
+        }
+      }
+      if (!copy.prize?.title) {
+        throw new Error(`El día ${dayKey} no tiene premio`);
+      }
     } else if (copy.kind === "coupon" || copy.kind === "letter") {
       // sin archivos
     } else {
