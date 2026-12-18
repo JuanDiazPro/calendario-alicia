@@ -1456,10 +1456,24 @@ video {
   box-shadow: 0 18px 34px -20px rgba(74, 35, 24, 0.8);
 }
 
+.photo-frame {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.photo-frame .skeleton {
+  width: min(320px, 70vw);
+  height: 220px;
+}
+
 .photo-frame img {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
+  height: auto;
   max-height: 54svh;
+  margin: 0 auto;
   object-fit: contain;
 }
 
