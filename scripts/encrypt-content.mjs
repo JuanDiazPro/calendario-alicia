@@ -133,7 +133,7 @@ async function main() {
     if (!day || typeof day !== "object") throw new Error(`Día ${dayKey} inválido`);
     const copy = structuredClone(day);
 
-    if (copy.kind === "photo" || copy.kind === "video") {
+    if (copy.kind === "photo" || copy.kind === "video" || copy.kind === "audio") {
       if (!copy.media) throw new Error(`El día ${dayKey} no tiene archivo`);
       copy.media = await encryptMedia(copy.media, master);
       mediaCount += 1;

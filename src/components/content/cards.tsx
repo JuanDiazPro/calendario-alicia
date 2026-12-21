@@ -1,6 +1,7 @@
-import { useEffect, useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import type {
+  AudioDay,
   CouponDay,
   LetterDay,
   PhotoDay,
@@ -8,6 +9,7 @@ import type {
   VideoDay,
 } from "../../types";
 import { useMediaUrl } from "./useMediaUrl";
+import { music } from "../../lib/audio";
 
 interface ContentProps<T> {
   content: T;
@@ -100,8 +102,107 @@ export function VideoContent({ content, master }: ContentProps<VideoDay>) {
   );
 }
 
-export function LetterContent({ content, master }: ContentProps<LetterDay>) {
-  const { url, loading } = useMediaUrl(master, content.pdf);
+const WAVE_BARS = [
+  18, 34, 52, 40, 70, 88, 60, 46, 72, 96, 64, 50, 82, 58, 36, 66, 90, 54, 42,
+  74, 48, 30, 56, 24,
+];
+
+export function AudioContent({ content, master }: ContentProps<AudioDay>) {
+  const { url, loading, error } = useMediaUrl(master, content.media);
+  const [playing, setPlaying] = useState(false);
+  const [duration, setDuration] = useState<number | null>(null);
+
+  useEffect(() => () => music.release(), []);
+
+  const durationLabel =
+    duration && Number.isFinite(duration) && duration > 0
+      ? `${Math.floor(duration / 60)}:${String(Math.floor(duration % 60)).padStart(2, "0")}`
+      : null;
+
+  return (
+    <div className="audio-card">
+      <div className={`audio-panel ${playing ? "is-playing" : ""}`}>
+        <div className="audio-top">
+          <span className="audio-mic" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <rect
+                x="9"
+                y="3"
+                width="6"
+                height="11"
+                rx="3"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              />
+              <path
+                d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+            </svg>
+          </span>
+          <div className="audio-meta">
+            <span className="audio-kicker">Nota de voz</span>
+            <span className="audio-name">Un mensaje para ti, mi amor</span>
+          </div>
+          {durationLabel && <span className="audio-duration">{durationLabel}</span>}
+        </div>
+
+        <div className="audio-wave" aria-hidden="true">
+          {WAVE_BARS.map((height, index) => (
+            <span
+              key={index}
+              style={{
+                height: `${height}%`,
+                animationDelay: `${(index % 8) * 0.09}s`,
+              }}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="audio-player">
+        {loading && <Skeleton />}
+        {error && <p className="media-error">No se pudo cargar el audio.</p>}
+        {url && (
+          <audio
+            controls
+            preload="metadata"
+            src={url}
+            onPlay={() => {
+              setPlaying(true);
+              music.hold();
+            }}
+            onPause={() => {
+              setPlaying(false);
+              music.release();
+            }}
+            onEnded={() => {
+              setPlaying(false);
+              music.release();
+            }}
+            onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
+          />
+        )}
+      </div>
+
+      {content.text && <p className="content-text">{content.text}</p>}
+
+      {url && (
+        <div className="content-actions">
+          <DownloadButton href={url} name={content.media.name}>
+            Descargar audio
+          </DownloadButton>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function LetterContent({ content, master }: ContentProps<LetterDay>) {  const { url, loading } = useMediaUrl(master, content.pdf);
   const paragraphs = content.text
     .split(/\n{2,}/)
     .map((paragraph) => paragraph.trim())

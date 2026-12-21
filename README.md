@@ -66,6 +66,9 @@ Cada día de `content/config.json` admite uno de estos formatos:
 // Vídeo
 { "kind": "video", "title": "Un recuerdo", "media": "video.mp4" }
 
+// Audio (nota de voz)
+{ "kind": "audio", "title": "Escucha esto, mi amor", "text": "Dale play con calma.", "media": "nota.mp3" }
+
 // Vale / cupón
 {
   "kind": "coupon",

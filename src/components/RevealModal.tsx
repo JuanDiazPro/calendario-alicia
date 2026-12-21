@@ -4,6 +4,7 @@ import confetti from "canvas-confetti";
 import type { DayContent } from "../types";
 import { music, sfx } from "../lib/audio";
 import {
+  AudioContent,
   CouponContent,
   LetterContent,
   PhotoContent,
@@ -140,6 +141,8 @@ export default function RevealModal({
         return <PhotoContent content={content} master={master} />;
       case "video":
         return <VideoContent content={content} master={master} />;
+      case "audio":
+        return <AudioContent content={content} master={master} />;
       case "letter":
         return <LetterContent content={content} master={master} />;
       case "spotify":

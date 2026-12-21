@@ -23,6 +23,15 @@ export interface VideoDay {
   media: MediaRef;
 }
 
+export interface AudioDay {
+  kind: "audio";
+  title: string;
+  subtitle?: string;
+  text?: string;
+  signature?: string;
+  media: MediaRef;
+}
+
 export interface LetterDay {
   kind: "letter";
   title: string;
@@ -74,6 +83,7 @@ export interface QuizDay {
 export type DayContent =
   | PhotoDay
   | VideoDay
+  | AudioDay
   | LetterDay
   | SpotifyDay
   | CouponDay

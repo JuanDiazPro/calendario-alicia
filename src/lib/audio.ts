@@ -481,6 +481,17 @@ class AmbientMusic {
     }, ms);
   }
 
+  /** Baja casi del todo la música mientras se reproduce una nota de voz. */
+  hold(): void {
+    if (!this.enabled || !this.desired) return;
+    this.fadeTo(0.012, 220);
+  }
+
+  release(): void {
+    if (!this.enabled || !this.desired) return;
+    this.fadeTo(this.target, 900);
+  }
+
   handleVisibility(hidden: boolean): void {
     if (!this.el) return;
     if (hidden) {
