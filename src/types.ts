@@ -80,6 +80,14 @@ export interface QuizDay {
   prize: QuizPrize;
 }
 
+export interface ScratchDay {
+  kind: "scratch";
+  title: string;
+  subtitle?: string;
+  intro?: string;
+  prize: QuizPrize;
+}
+
 export type DayContent =
   | PhotoDay
   | VideoDay
@@ -87,7 +95,8 @@ export type DayContent =
   | LetterDay
   | SpotifyDay
   | CouponDay
-  | QuizDay;
+  | QuizDay
+  | ScratchDay;
 
 export interface CalendarConfig {
   year: number;

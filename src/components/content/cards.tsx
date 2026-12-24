@@ -323,10 +323,12 @@ export function CouponContent({
   content,
   redeemedAt,
   onRedeem,
+  hideActions = false,
 }: {
   content: CouponDay;
   redeemedAt?: number;
   onRedeem: () => void;
+  hideActions?: boolean;
 }) {
   const redeemed = Boolean(redeemedAt);
 
@@ -358,22 +360,28 @@ export function CouponContent({
         )}
       </div>
 
-      <div className="content-actions">
-        {redeemed ? (
-          <p className="coupon-redeemed-text">
-            Canjeado el{" "}
-            {new Date(redeemedAt as number).toLocaleDateString("es-ES", {
-              day: "numeric",
-              month: "long",
-            })}
-            . Puedes volver a pedirlo cuando quieras.
-          </p>
-        ) : (
-          <button type="button" className="btn btn--gold btn--sm" onClick={onRedeem}>
-            Canjear este vale
-          </button>
-        )}
-      </div>
+      {!hideActions && (
+        <div className="content-actions">
+          {redeemed ? (
+            <p className="coupon-redeemed-text">
+              Canjeado el{" "}
+              {new Date(redeemedAt as number).toLocaleDateString("es-ES", {
+                day: "numeric",
+                month: "long",
+              })}
+              . Puedes volver a pedirlo cuando quieras.
+            </p>
+          ) : (
+            <button
+              type="button"
+              className="btn btn--gold btn--sm"
+              onClick={onRedeem}
+            >
+              Canjear este vale
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

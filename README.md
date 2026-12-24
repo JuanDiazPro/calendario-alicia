@@ -96,6 +96,19 @@ Cada día de `content/config.json` admite uno de estos formatos:
     "emoji": "🥰"
   }
 }
+
+// Rasca y gana
+{
+  "kind": "scratch",
+  "title": "Rasca y gana",
+  "subtitle": "Hay un premio escondido debajo",
+  "intro": "Rasca la tarjeta con el mouse, mi amor.",
+  "prize": {
+    "title": "Noche de pelis y antojos",
+    "description": "Palomitas, nuggets y lo que se te antoje…",
+    "emoji": "🍿"
+  }
+}
 ```
 
 Si acierta todas las preguntas, el día se convierte en el vale del premio; si falla,

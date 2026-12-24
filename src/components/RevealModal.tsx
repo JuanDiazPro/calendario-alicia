@@ -12,6 +12,7 @@ import {
   VideoContent,
 } from "./content/cards";
 import QuizContent from "./content/QuizContent";
+import ScratchContent from "./content/ScratchContent";
 
 const CHARGE_MS = 1750;
 const BURST_MS = 640;
@@ -158,6 +159,16 @@ export default function RevealModal({
       case "quiz":
         return (
           <QuizContent
+            content={content}
+            solved={solved}
+            onSolved={() => onSolved(day)}
+            redeemedAt={redeemedAt}
+            onRedeem={() => onRedeem(day)}
+          />
+        );
+      case "scratch":
+        return (
+          <ScratchContent
             content={content}
             solved={solved}
             onSolved={() => onSolved(day)}
