@@ -109,6 +109,15 @@ Cada día de `content/config.json` admite uno de estos formatos:
     "emoji": "🍿"
   }
 }
+
+// Final (día 25): cuenta regresiva con fuegos artificiales, foto y carta
+{
+  "kind": "finale",
+  "title": "Feliz Navidad, mi amor",
+  "photo": "navidad.jpg",
+  "text": "Primer párrafo.\n\nSegundo párrafo.",
+  "signature": "De aquí al infinito, en pasos de tortuga"
+}
 ```
 
 Si acierta todas las preguntas, el día se convierte en el vale del premio; si falla,

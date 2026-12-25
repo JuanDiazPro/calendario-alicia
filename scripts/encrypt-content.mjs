@@ -169,6 +169,11 @@ async function main() {
       if (!copy.prize?.title) {
         throw new Error(`El día ${dayKey} no tiene premio`);
       }
+    } else if (copy.kind === "finale") {
+      if (!copy.photo) throw new Error(`El día ${dayKey} no tiene foto`);
+      if (!copy.text) throw new Error(`El día ${dayKey} no tiene carta`);
+      copy.photo = await encryptMedia(copy.photo, master);
+      mediaCount += 1;
     } else if (copy.kind === "coupon" || copy.kind === "letter") {
       // sin archivos
     } else {

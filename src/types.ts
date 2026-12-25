@@ -88,6 +88,14 @@ export interface ScratchDay {
   prize: QuizPrize;
 }
 
+export interface FinaleDay {
+  kind: "finale";
+  title: string;
+  photo: MediaRef;
+  text: string;
+  signature?: string;
+}
+
 export type DayContent =
   | PhotoDay
   | VideoDay
@@ -96,7 +104,8 @@ export type DayContent =
   | SpotifyDay
   | CouponDay
   | QuizDay
-  | ScratchDay;
+  | ScratchDay
+  | FinaleDay;
 
 export interface CalendarConfig {
   year: number;

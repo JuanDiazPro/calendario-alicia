@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Calendar from "./components/Calendar";
 import FestiveBackground from "./components/FestiveBackground";
+import FinaleModal from "./components/FinaleModal";
 import Login from "./components/Login";
 import MobileGate from "./components/MobileGate";
 import RevealModal from "./components/RevealModal";
+import SeeYouOverlay from "./components/SeeYouOverlay";
 import { clearMediaCache, loadKeyring, openContent } from "./lib/api";
 import { music, sfx } from "./lib/audio";
 import {
@@ -15,6 +17,7 @@ import {
   unlockMasterKey,
 } from "./lib/crypto";
 import {
+  buildDays,
   currentNow,
   isDevPreview,
   isUnlocked,
@@ -59,6 +62,7 @@ export default function App() {
   const [reveal, setReveal] = useState<{ day: number; replay: boolean } | null>(
     null,
   );
+  const [showSeeYou, setShowSeeYou] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
   const preview = isDevPreview();
@@ -265,6 +269,7 @@ export default function App() {
     setMaster(null);
     setConfig(null);
     setReveal(null);
+    setShowSeeYou(false);
     setLoginError("");
     setPhase("login");
   };
@@ -273,6 +278,16 @@ export default function App() {
     setReveal(null);
     sfx.playTap();
   }, []);
+
+  const closeFinale = useCallback(() => {
+    setReveal(null);
+    sfx.playTap();
+    if (!config) return;
+    const days = buildDays(config.startDay, config.endDay);
+    if (days.every((day) => opened.includes(day))) {
+      window.setTimeout(() => setShowSeeYou(true), 420);
+    }
+  }, [config, opened]);
 
   const revealContent =
     reveal && config ? config.days[String(reveal.day)] : undefined;
@@ -328,17 +343,38 @@ export default function App() {
 
       <AnimatePresence>
         {reveal && revealContent && master && (
-          <RevealModal
-            key={reveal.day}
-            day={reveal.day}
-            content={revealContent}
-            replay={reveal.replay}
-            master={master}
-            redeemedAt={redeemed[String(reveal.day)]}
-            solved={Boolean(solvedQuizzes[String(reveal.day)])}
-            onSolved={handleSolved}
-            onRedeem={handleRedeem}
-            onClose={closeReveal}
+          revealContent.kind === "finale" ? (
+            <FinaleModal
+              key={reveal.day}
+              content={revealContent}
+              recipient={config?.recipient ?? "Alicia"}
+              replay={reveal.replay}
+              master={master}
+              onClose={closeFinale}
+            />
+          ) : (
+            <RevealModal
+              key={reveal.day}
+              day={reveal.day}
+              content={revealContent}
+              replay={reveal.replay}
+              master={master}
+              redeemedAt={redeemed[String(reveal.day)]}
+              solved={Boolean(solvedQuizzes[String(reveal.day)])}
+              onSolved={handleSolved}
+              onRedeem={handleRedeem}
+              onClose={closeReveal}
+            />
+          )
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showSeeYou && config && (
+          <SeeYouOverlay
+            key="see-you"
+            recipient={config.recipient}
+            onClose={() => setShowSeeYou(false)}
           />
         )}
       </AnimatePresence>

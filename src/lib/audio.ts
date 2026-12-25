@@ -421,6 +421,63 @@ class SoundEngine {
       });
     });
   }
+
+  playTick(): void {
+    const ctx = this.ready();
+    if (!ctx) return;
+    this.tone(ctx, { freq: 920, endFreq: 700, duration: 0.12, peak: 0.06, attack: 0.004 });
+    this.tone(ctx, { freq: 1840, endFreq: 1400, duration: 0.08, peak: 0.018, at: 0.01 });
+    this.burst(ctx, { duration: 0.03, peak: 0.02, filter: "bandpass", freq: 2600, q: 2 });
+  }
+
+  playFirework(): void {
+    const ctx = this.ready();
+    if (!ctx) return;
+    this.tone(ctx, { freq: 170, endFreq: 48, duration: 0.5, peak: 0.2, attack: 0.005 });
+    this.burst(ctx, { duration: 0.4, peak: 0.14, filter: "lowpass", freq: 2800, endFreq: 350, reverb: true });
+    this.burst(ctx, { at: 0.04, duration: 0.55, peak: 0.055, filter: "highpass", freq: 3200, reverb: true });
+    for (let i = 0; i < 12; i++) {
+      this.tone(ctx, {
+        freq: rand(2600, 6200),
+        at: 0.05 + Math.random() * 0.4,
+        duration: rand(0.04, 0.12),
+        peak: rand(0.012, 0.028),
+        pan: rand(-0.8, 0.8),
+      });
+    }
+  }
+
+  playWow(): void {
+    const ctx = this.ready();
+    if (!ctx) return;
+    [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((freq, index) => {
+      this.tone(ctx, {
+        freq,
+        at: index * 0.09,
+        duration: 1.3,
+        peak: 0.075,
+        attack: 0.02,
+        pan: (index - 2) * 0.18,
+      });
+      this.tone(ctx, {
+        freq: freq * 2.01,
+        at: index * 0.09,
+        duration: 0.9,
+        peak: 0.02,
+        attack: 0.02,
+      });
+    });
+    for (let i = 0; i < 20; i++) {
+      this.tone(ctx, {
+        freq: rand(2800, 5600),
+        at: 0.12 + i * 0.065,
+        duration: 0.09,
+        peak: 0.022,
+        pan: rand(-0.75, 0.75),
+      });
+    }
+    this.playFirework();
+  }
 }
 
 class AmbientMusic {
